@@ -1,0 +1,59 @@
+name: Mise à jour des horaires
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # chaque nuit à 3 h 17 UTC (4 h 17 en hiver, 5 h 17 en été)
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+
+permissions:
+  contents: write   # enregistrer les données dans le dépôt
+  pages: write      # publier sur GitHub Pages
+  id-token: write
+
+concurrency:
+  group: horaires
+  cancel-in-progress: false
+
+env:
+  GTFS_URL: https://transport.data.gouv.fr/resources/80701/download
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Télécharger le GTFS depuis le PAN
+        run: curl -fsSL --retry 3 --retry-delay 30 -o gtfs.zip "$GTFS_URL"
+
+      - name: Générer les données et les contrôler
+        run: python scripts/build_horaires.py gtfs.zip docs/data --controle
+
+      - name: Enregistrer les données dans le dépôt
+        run: |
+          git config user.name "robot-horaires"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          git diff --cached --quiet || git commit -m "Horaires : mise à jour du $(date +%F)"
+          git push
+
+      - name: Préparer la publication
+        uses: actions/configure-pages@v5
+
+      - name: Envoyer les fichiers
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Publier sur GitHub Pages
+        id: publication
+        uses: actions/deploy-pages@v4
