@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GTFS_URL: https://transport.data.gouv.fr/resources/99999/download
+  GTFS_URL: https://transport.data.gouv.fr/resources/80701/download
 
 jobs:
   maj:
