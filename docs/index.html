@@ -31,8 +31,8 @@ main{padding:2rem max(5vw,16px) 3rem;max-width:64rem;margin:0 auto}
     </div>
     <div class="txh-champ">
       <label for="txh-arret">Arrêt</label>
-      <p class="txh-aide" id="txh-arret-aide">La mention « accessible » signale les arrêts aménagés pour les fauteuils roulants.</p>
       <select id="txh-arret" required disabled aria-describedby="txh-arret-aide"><option value="">Choisissez d'abord une direction</option></select>
+      <p class="txh-aide" id="txh-arret-aide">La mention « accessible » signale les arrêts aménagés pour les fauteuils roulants.</p>
       <p class="txh-erreur" id="txh-arret-err" hidden></p>
     </div>
     <div class="txh-actions">
@@ -49,7 +49,7 @@ main{padding:2rem max(5vw,16px) 3rem;max-width:64rem;margin:0 auto}
 .txh *{box-sizing:border-box}
 .txh-titre{margin:0 0 .25em}
 .txh-intro{margin:0 0 1rem;color:var(--txh-muted)}
-.txh-form{display:grid;gap:1rem 1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));align-items:start}
+.txh-form{display:grid;gap:1rem 1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start}
 .txh-champ{display:flex;flex-direction:column;gap:.3rem}
 .txh-champ label{font-weight:700}
 .txh select{font:inherit;font-size:1rem;min-height:2.75rem;width:100%;padding:.4rem .6rem;border:1px solid var(--txh-line);border-radius:4px;background:#fff;color:var(--txh-ink)}
