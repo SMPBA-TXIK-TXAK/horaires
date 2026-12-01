@@ -44,200 +44,35 @@ main{padding:2rem max(5vw,16px) 3rem;max-width:64rem;margin:0 auto}
 
 <style>
 /* Charte TXIK TXAK : fond blanc, couleur principale #006B71 réservée au bouton d'action. Police héritée du site. */
-.txh{--txh-principal:#006b71;--txh-clair:#eef6fb;--txh-bleu:#0076b3;--txh-bleu-fonce:#005a8a;--txh-ink:#0b2a43;--txh-muted:#3d5366;--txh-bord:#5a6f80;--txh-erreur:#b3141a;color:var(--txh-ink);font:inherit;max-width:44rem}
+.txh{--txh-principal:#006b71;--txh-clair:#eef6fb;--txh-bleu:#0076b3;--txh-bleu-fonce:#005a8a;--txh-ink:#0b2a43;--txh-muted:#3d5366;--txh-bord:#5a6f80;--txh-erreur:#b3141a;color:var(--txh-ink);font:inherit;width:100%;max-width:100%}
 .txh *{box-sizing:border-box}
 .txh-titre{margin:0 0 .25em;color:var(--txh-ink)}
-.txh-intro{margin:0 0 1rem;color:var(--txh-muted)}
-.txh-form{display:flex;flex-direction:column;gap:1.1rem}
-.txh-champ{display:flex;flex-direction:column;gap:.35rem}
+.txh-intro{margin:0 0 1em;color:var(--txh-muted)}
+.txh-form{display:flex;flex-direction:column;gap:1.1em}
+.txh-champ{display:flex;flex-direction:column;gap:.35em}
 .txh-champ label{font-weight:700}
-.txh select{font:inherit;font-size:1rem;min-height:2.9rem;width:100%;padding:.45rem .7rem;border:1px solid var(--txh-bord);border-radius:6px;background:#fff;color:var(--txh-ink)}
+.txh select{font-family:inherit;font-size:1em;line-height:1.3;min-height:2.9em;width:100%;padding:.45em .7em;border:1px solid var(--txh-bord);border-radius:6px;background:#fff;color:var(--txh-ink)}
 .txh select:disabled{background:#fff;color:var(--txh-muted);border-style:dashed}
 .txh select[aria-invalid=true]{border:2px solid var(--txh-erreur)}
-.txh-aide{margin:0;font-size:.875rem;color:var(--txh-muted)}
+.txh-aide{margin:0;font-size:.875em;color:var(--txh-muted)}
 .txh-erreur{margin:0;color:var(--txh-erreur);font-weight:700}
-.txh-bouton{font:inherit;font-weight:700;min-height:2.9rem;padding:.55rem 1.5rem;border:0;border-radius:6px;background:var(--txh-principal);color:#fff;cursor:pointer;align-self:flex-start}
+.txh-bouton{font-family:inherit;font-size:1em;line-height:1.3;font-weight:700;min-height:2.9em;padding:.55em 1.5em;border:0;border-radius:6px;background:var(--txh-principal);color:#fff;cursor:pointer;align-self:flex-start}
 .txh-bouton:hover{background:#004f54}
 .txh select:focus-visible,.txh-bouton:focus-visible,.txh-res-titre:focus-visible{outline:3px solid var(--txh-ink);outline-offset:2px}
-.txh-statut{margin:1rem 0 0;font-weight:700}
+.txh-statut{margin:1em 0 0;font-weight:700}
 .txh-statut:empty{display:none}
-.txh-res-titre{margin:1.75rem 0 .5rem;font-size:1.25rem;color:var(--txh-ink)}
-.txh-resume{margin:0 0 .75rem}
-.txh-acces{padding:.2rem 0 .2rem .9rem;border-left:4px solid var(--txh-bord)}
-.txh table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem}
-.txh caption{text-align:left;font-weight:700;padding:.25rem 0 .5rem}
-.txh th,.txh td{border-bottom:1px solid #c5d6e2;padding:.55rem .7rem;text-align:left;vertical-align:top}
+.txh-res-titre{margin:1.75em 0 .5em;font-size:1.25em;color:var(--txh-ink)}
+.txh-resume{margin:0 0 .75em}
+.txh-acces{padding:.2em 0 .2em .9em;border-left:4px solid var(--txh-bord)}
+.txh table{border-collapse:collapse;width:100%;margin:.5em 0 1em}
+.txh caption{text-align:left;font-weight:700;padding:.25em 0 .5em}
+.txh th,.txh td{border-bottom:1px solid #c5d6e2;padding:.55em .7em;text-align:left;vertical-align:top}
 .txh thead th{border-bottom:2px solid var(--txh-ink)}
-.txh tbody th{white-space:nowrap;width:6.5rem}
-.txh-h{display:inline-block;margin-right:1rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.txh tbody th{white-space:nowrap;width:6.5em}
+.txh-h{display:inline-block;margin-right:1em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .txh-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.txh-source{font-size:.875rem;color:var(--txh-muted);margin:1rem 0 0}
+.txh-source{font-size:.875em;color:var(--txh-muted);margin:1em 0 0}
 </style>
-
-<script>
-(function () {
-  var root = document.getElementById('txh');
-  if (!root) return;
-  var BASE = root.getAttribute('data-base');   // en production : adresse GitHub Pages
-  var JOURS_MAX = 2;                            // profondeur de recherche en mois
-  var el = function (id) { return document.getElementById(id); };
-  var fDate = el('txh-date'), fLigne = el('txh-ligne'), fDir = el('txh-dir'), fArret = el('txh-arret');
-  var statut = el('txh-statut'), resultat = el('txh-resultat'), source = el('txh-source');
-  var index = null, ligne = null, cache = {};
-  var fmtJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function jourNum(s) { var p = s.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
-  function heure(m) { var h = Math.floor(m / 60) % 24; return h + ' h ' + String(m % 60).padStart(2, '0'); }
-  function options(sel, items, vide) {
-    sel.innerHTML = '<option value="">' + esc(vide) + '</option>' + items;
-  }
-  function charger(url) {
-    if (cache[url]) return Promise.resolve(cache[url]);
-    return fetch(BASE + url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) { cache[url] = j; return j; });
-  }
-  function effacer() { resultat.innerHTML = ''; }
-  function erreurChamp(sel, msg) {
-    var p = el(sel.id + '-err'), aide = el(sel.id + '-aide');
-    var desc = (msg ? p.id + ' ' : '') + (aide ? aide.id : '');
-    if (msg) { p.textContent = msg; p.hidden = false; sel.setAttribute('aria-invalid', 'true'); }
-    else { p.hidden = true; p.textContent = ''; sel.removeAttribute('aria-invalid'); }
-    if (desc.trim()) sel.setAttribute('aria-describedby', desc.trim()); else sel.removeAttribute('aria-describedby');
-  }
-
-  // 1. Chargement de l'index : dates et lignes
-  charger('index.json').then(function (idx) {
-    index = idx;
-    var auj = new Date(), fin = new Date(auj.getFullYear(), auj.getMonth() + JOURS_MAX, auj.getDate());
-    var dates = '', d = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate()), n = 0;
-    for (; d <= fin; d.setDate(d.getDate() + 1)) {
-      var v = iso(d);
-      if (v < idx.valide_du || v > idx.valide_au) continue;
-      var libelle = fmtJour.format(d);
-      if (n === 0 && v === iso(auj)) libelle = "Aujourd'hui, " + libelle;
-      else if (n === 1 && v === iso(new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1))) libelle = 'Demain, ' + libelle;
-      dates += '<option value="' + v + '">' + esc(libelle) + '</option>';
-      n++;
-    }
-    if (!n) { statut.textContent = "Aucun horaire n'est disponible pour les prochaines semaines."; return; }
-    fDate.innerHTML = dates; fDate.disabled = false;
-
-    var groupes = {};
-    idx.lignes.forEach(function (l) { (groupes[l.groupe] = groupes[l.groupe] || []).push(l); });
-    var noms = { 'LITTORAL': 'Réseau Littoral', 'RETRO-LITTORAL': 'Réseau Rétro-littoral' };
-    var html = Object.keys(groupes).map(function (g) {
-      return '<optgroup label="' + esc(noms[g] || g || 'Autres lignes') + '">' + groupes[g].map(function (l) {
-        return '<option value="' + esc(l.id) + '">Ligne ' + esc(l.numero) + ' : ' + esc(l.nom) + '</option>';
-      }).join('') + '</optgroup>';
-    }).join('');
-    options(fLigne, html, 'Choisissez une ligne'); fLigne.disabled = false;
-
-    var v = idx.version_flux ? ' (version du ' + idx.version_flux.split('-')[0] + ')' : '';
-    source.textContent = 'Horaires théoriques issus des données ouvertes du réseau TXIK TXAK' + v + '. Les perturbations et travaux ne sont pas pris en compte.';
-  }).catch(function () {
-    statut.textContent = 'Les horaires sont momentanément indisponibles. Veuillez réessayer plus tard.';
-  });
-
-  // 2. Ligne choisie : chargement du fichier de la ligne, directions
-  fLigne.addEventListener('change', function () {
-    effacer(); erreurChamp(fLigne);
-    ligne = null;
-    options(fDir, '', "Choisissez d'abord une ligne"); fDir.disabled = true;
-    options(fArret, '', "Choisissez d'abord une direction"); fArret.disabled = true;
-    var info = index && index.lignes.filter(function (l) { return l.id === fLigne.value; })[0];
-    if (!info) return;
-    statut.textContent = 'Chargement de la ligne…';
-    charger(info.fichier).then(function (l) {
-      if (fLigne.value !== info.id) return;
-      ligne = l; statut.textContent = '';
-      options(fDir, l.directions.map(function (d, i) {
-        return '<option value="' + i + '">Vers ' + esc(d.nom) + '</option>';
-      }).join(''), 'Choisissez une direction');
-      fDir.disabled = false;
-    }).catch(function () { statut.textContent = 'Impossible de charger cette ligne. Veuillez réessayer.'; });
-  });
-
-  // 3. Direction choisie : arrêts dans l'ordre du parcours
-  fDir.addEventListener('change', function () {
-    effacer(); erreurChamp(fDir);
-    options(fArret, '', "Choisissez d'abord une direction"); fArret.disabled = true;
-    if (!ligne || fDir.value === '') return;
-    options(fArret, ligne.directions[+fDir.value].arrets.map(function (a, i) {
-      return '<option value="' + i + '">' + esc(a.nom) + (a.commune ? ' (' + esc(a.commune) + ')' : '') + (a.acc === 1 ? ', accessible' : '') + '</option>';
-    }).join(''), 'Choisissez un arrêt');
-    fArret.disabled = false;
-  });
-  fArret.addEventListener('change', function () { effacer(); erreurChamp(fArret); });
-  fDate.addEventListener('change', function () { effacer(); erreurChamp(fDate); });
-
-  // Accessibilité de l'arrêt, avec les arrêts accessibles les plus proches sur le parcours
-  function accesArret(dir, ia) {
-    var a = dir.arrets[ia];
-    if (a.acc === 1) return '<strong>Arrêt accessible</strong> aux personnes en fauteuil roulant.';
-    var txt = a.acc === 2 ? "<strong>Arrêt non accessible</strong> aux personnes en fauteuil roulant."
-      : "<strong>Accessibilité de l'arrêt non renseignée.</strong>";
-    var nom = function (x) { return esc(x.nom) + (x.commune && x.commune !== a.commune ? ' (' + esc(x.commune) + ')' : ''); };
-    var av = null, ap = null, i;
-    for (i = ia - 1; i >= 0; i--) if (dir.arrets[i].acc === 1) { av = dir.arrets[i]; break; }
-    for (i = ia + 1; i < dir.arrets.length; i++) if (dir.arrets[i].acc === 1) { ap = dir.arrets[i]; break; }
-    if (av || ap) {
-      txt += ' Arrêts accessibles les plus proches sur ce parcours : ' +
-        (av ? nom(av) + ' (avant)' : '') + (av && ap ? ' et ' : '') + (ap ? nom(ap) + ' (après)' : '') + '.';
-    }
-    return txt;
-  }
-
-  // 4. Recherche
-  el('txh-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var manque = null;
-    [[fDate, 'Choisissez une date.'], [fLigne, 'Choisissez une ligne.'], [fDir, 'Choisissez une direction.'], [fArret, 'Choisissez un arrêt.']]
-      .forEach(function (c) {
-        if (c[0].value === '' || c[0].disabled) { erreurChamp(c[0], c[1]); if (!manque) manque = c[0]; }
-        else erreurChamp(c[0]);
-      });
-    if (manque) { (manque.disabled ? fLigne : manque).focus(); return; }
-
-    var dir = ligne.directions[+fDir.value], ia = +fArret.value, arret = dir.arrets[ia];
-    var k = jourNum(fDate.value) - jourNum(ligne.debut);
-    var passages = dir.courses.filter(function (c) {
-      return c.t[ia] != null && ligne.services[c.s].charAt(k) === '1';
-    }).map(function (c) { return { m: c.t[ia] }; }).sort(function (x, y) { return x.m - y.m; });
-
-    var jour = fmtJour.format(new Date(fDate.value + 'T12:00:00'));
-    var titre = 'Ligne ' + ligne.numero + ' vers ' + dir.nom + ', arrêt ' + arret.nom + (arret.commune ? ' (' + arret.commune + ')' : '');
-    var html = '<h3 class="txh-res-titre" id="txh-res-titre" tabindex="-1">' + esc(titre) + '</h3>';
-    html += '<p class="txh-resume txh-acces">' + accesArret(dir, ia) + '</p>';
-
-    if (!passages.length) {
-      html += '<p class="txh-resume">Aucun passage à cet arrêt le ' + esc(jour) + '.</p>';
-    } else {
-      var premier = passages[0].m, dernier = passages[passages.length - 1].m;
-      html += '<p class="txh-resume">Le ' + esc(jour) + ' : ' + passages.length + ' passage' + (passages.length > 1 ? 's' : '') +
-        ', de ' + heure(premier) + ' à ' + heure(dernier) + (dernier >= 1440 ? ' (nuit suivante)' : '') + '.</p>';
-
-      var parHeure = [];
-      passages.forEach(function (p) {
-        var h = Math.floor(p.m / 60), last = parHeure[parHeure.length - 1];
-        if (!last || last.h !== h) parHeure.push(last = { h: h, l: [] });
-        last.l.push(p);
-      });
-      html += '<table><caption>Horaires de passage le ' + esc(jour) + '</caption>' +
-        '<thead><tr><th scope="col">Heure</th><th scope="col">Passages</th></tr></thead><tbody>' +
-        parHeure.map(function (g) {
-          return '<tr><th scope="row">' + (g.h % 24) + ' h' + (g.h >= 24 ? ' (nuit)' : '') + '</th><td>' +
-            g.l.map(function (p, i) {
-              return '<span class="txh-h">' + heure(p.m) + '</span>' +
-                (i < g.l.length - 1 ? '<span class="txh-sr">, </span>' : '');
-            }).join('') + '</td></tr>';
-        }).join('') + '</tbody></table>';
-    }
-    resultat.innerHTML = html;
-    el('txh-res-titre').focus();
-  });
-})();
-</script>
+<script src="widget.js"></script>
 
 </main></body></html>
