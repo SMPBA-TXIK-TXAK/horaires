@@ -9,6 +9,7 @@
   var statut = el('txh-statut'), resultat = el('txh-resultat'), source = el('txh-source');
   var index = null, ligne = null, cache = {};
   var fmtJour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function jourFr(d) { return fmtJour.format(d).replace(/ 1 /, ' 1er '); }   // « 1er janvier »
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -39,7 +40,7 @@
     for (; d <= fin; d.setDate(d.getDate() + 1)) {
       var v = iso(d);
       if (v < idx.valide_du || v > idx.valide_au) continue;
-      var libelle = fmtJour.format(d);
+      var libelle = jourFr(d);
       if (n === 0 && v === iso(auj)) libelle = "Aujourd'hui, " + libelle;
       else if (n === 1 && v === iso(new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1))) libelle = 'Demain, ' + libelle;
       dates += '<option value="' + v + '">' + esc(libelle) + '</option>';
@@ -68,8 +69,8 @@
   fLigne.addEventListener('change', function () {
     effacer(); erreurChamp(fLigne);
     ligne = null;
-    options(fDir, '', "Choisissez d'abord une ligne"); fDir.disabled = true;
-    options(fArret, '', "Choisissez d'abord une direction"); fArret.disabled = true;
+    options(fDir, '', "Choisissez d'abord une ligne"); fDir.disabled = true; erreurChamp(fDir);
+    options(fArret, '', "Choisissez d'abord une direction"); fArret.disabled = true; erreurChamp(fArret);
     var info = index && index.lignes.filter(function (l) { return l.id === fLigne.value; })[0];
     if (!info) return;
     statut.textContent = 'Chargement de la ligne…';
@@ -86,7 +87,7 @@
   // 3. Direction choisie : arrêts dans l'ordre du parcours
   fDir.addEventListener('change', function () {
     effacer(); erreurChamp(fDir);
-    options(fArret, '', "Choisissez d'abord une direction"); fArret.disabled = true;
+    options(fArret, '', "Choisissez d'abord une direction"); fArret.disabled = true; erreurChamp(fArret);
     if (!ligne || fDir.value === '') return;
     options(fArret, ligne.directions[+fDir.value].arrets.map(function (a, i) {
       return '<option value="' + i + '">' + esc(a.nom) + (a.commune ? ' (' + esc(a.commune) + ')' : '') + (a.acc === 1 ? ', accessible' : '') + '</option>';
@@ -130,7 +131,7 @@
       return c.t[ia] != null && ligne.services[c.s].charAt(k) === '1';
     }).map(function (c) { return { m: c.t[ia] }; }).sort(function (x, y) { return x.m - y.m; });
 
-    var jour = fmtJour.format(new Date(fDate.value + 'T12:00:00'));
+    var jour = jourFr(new Date(fDate.value + 'T12:00:00'));
     var titre = 'Ligne ' + ligne.numero + ' vers ' + dir.nom + ', arrêt ' + arret.nom + (arret.commune ? ' (' + arret.commune + ')' : '');
     var html = '<h3 class="txh-res-titre" id="txh-res-titre" tabindex="-1">' + esc(titre) + '</h3>';
     html += '<p class="txh-resume txh-acces">' + accesArret(dir, ia) + '</p>';
@@ -152,10 +153,9 @@
         '<thead><tr><th scope="col">Heure</th><th scope="col">Passages</th></tr></thead><tbody>' +
         parHeure.map(function (g) {
           return '<tr><th scope="row">' + (g.h % 24) + ' h' + (g.h >= 24 ? ' (nuit)' : '') + '</th><td>' +
-            g.l.map(function (p, i) {
-              return '<span class="txh-h">' + heure(p.m) + '</span>' +
-                (i < g.l.length - 1 ? '<span class="txh-sr">, </span>' : '');
-            }).join('') + '</td></tr>';
+            g.l.map(function (p) {
+              return '<span class="txh-h">' + heure(p.m) + '</span>';
+            }).join(', ') + '</td></tr>';   // virgule visible, lue comme une pause
         }).join('') + '</tbody></table>';
     }
     resultat.innerHTML = html;
