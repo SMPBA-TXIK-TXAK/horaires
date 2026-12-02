@@ -129,7 +129,8 @@
     var k = jourNum(fDate.value) - jourNum(ligne.debut);
     var passages = dir.courses.filter(function (c) {
       return c.t[ia] != null && ligne.services[c.s].charAt(k) === '1';
-    }).map(function (c) { return { m: c.t[ia] }; }).sort(function (x, y) { return x.m - y.m; });
+    }).map(function (c) { return { m: c.t[ia] }; }).sort(function (x, y) { return x.m - y.m; })
+      .filter(function (p, i, tab) { return i === 0 || p.m !== tab[i - 1].m; });   // renforts à la même minute : un seul passage affiché
 
     var jour = jourFr(new Date(fDate.value + 'T12:00:00'));
     var titre = 'Ligne ' + ligne.numero + ' vers ' + dir.nom + ', arrêt ' + arret.nom + (arret.commune ? ' (' + arret.commune + ')' : '');
