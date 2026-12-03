@@ -155,8 +155,8 @@
         parHeure.map(function (g) {
           return '<tr><th scope="row">' + (g.h % 24) + ' h' + (g.h >= 24 ? ' (nuit)' : '') + '</th><td>' +
             g.l.map(function (p) {
-              return '<span class="txh-h">' + heure(p.m) + '</span>';
-            }).join(', ') + '</td></tr>';   // virgule visible, lue comme une pause
+              return heure(p.m).replace(/ /g, '\u00a0');   // espaces insécables : un horaire n'est jamais coupé
+            }).join(', ') + '</td></tr>';   // un seul texte par cellule : lu d'un trait, virgules comme pauses
         }).join('') + '</tbody></table>';
     }
     resultat.innerHTML = html;
