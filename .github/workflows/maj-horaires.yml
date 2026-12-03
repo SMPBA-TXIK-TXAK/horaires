@@ -38,12 +38,23 @@ jobs:
       - name: Générer les données et les contrôler
         run: python scripts/build_horaires.py gtfs.zip docs/data --controle
 
+      # Écrit chaque nuit la date de la dernière vérification réussie.
+      # Garantit un enregistrement par nuit, même quand le GTFS ne change pas :
+      # GitHub suspend les tâches planifiées d'un dépôt public sans activité depuis 60 jours.
+      # Consultable sur https://smpba-txik-txak.github.io/horaires/data/verification.json
+      - name: Horodater la vérification
+        run: echo "{\"verifie_le\":\"$(TZ=Europe/Paris date +%FT%T%:z)\"}" > docs/data/verification.json
+
       - name: Enregistrer les données dans le dépôt
         run: |
           git config user.name "robot-horaires"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data
-          git diff --cached --quiet || git commit -m "Horaires : mise à jour du $(date +%F)"
+          if git diff --cached --quiet -- docs/data ':!docs/data/verification.json'; then
+            git commit -m "Horaires : vérification du $(date +%F), données inchangées"
+          else
+            git commit -m "Horaires : mise à jour du $(date +%F)"
+          fi
           git push
 
       - name: Préparer la publication
